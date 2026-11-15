@@ -72,7 +72,7 @@ For local verification, run `npm run build` followed by `npm start`. Do not depl
 
 See the [Vite GitHub Pages deployment guide](https://vite.dev/guide/static-deploy.html#github-pages) and [GitHub custom-domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
 
-The Pages build reads its base path from GitHub Pages configuration, so assets and router links work under `/agentzuno/` or at a custom-domain root. It disables session and homepage API calls for the static marketing site. Local and Docker builds retain their normal API behavior. To reproduce a repository-path build locally, run `VITE_BASE_PATH=/agentzuno/ VITE_STATIC_SITE=true npm run build`. Changing the Pages custom domain requires a new deployment to rebuild the base path.
+The Pages build reads its base path from GitHub Pages configuration, so assets and router links work under `/agentzuno/` or at a custom-domain root. It includes only the marketing homepage and public Docs routes. Sign-in, registration, setup, invitation, and workspace URLs show a public not-found page; the application router is excluded from the static bundle. It disables session and homepage API calls for the static marketing site. Local and Docker builds retain their normal API behavior. To reproduce a repository-path build locally, run `VITE_BASE_PATH=/agentzuno/ VITE_STATIC_SITE=true npm run build`. Changing the Pages custom domain requires a new deployment to rebuild the base path.
 
 ## Prerendered public pages and SEO
 

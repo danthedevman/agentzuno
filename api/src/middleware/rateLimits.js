@@ -30,32 +30,34 @@ export function createRateLimits({
     : null;
   // Report a generic unavailable response; connection errors may contain infrastructure details.
   redis?.on('error', () => {});
+  function configuration(scope, options = {}) {
+    return {
+      windowMs: 60000,
+      limit: 120,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { error: 'Too many attempts. Try again in a minute.' },
+      ...options,
+      passOnStoreError: false,
+      ...(redis
+        ? {
+            store: new RedisStore({
+              prefix: `${prefix}${scope}:`,
+              sendCommand: async (...args) => {
+                try {
+                  return await redis.call(...args);
+                } catch {
+                  throw new RateLimitStorageError('Rate-limit storage unavailable.');
+                }
+              },
+            }),
+          }
+        : {}),
+    };
+  }
   return {
-    middleware(scope, options = {}) {
-      return rateLimit({
-        windowMs: 60000,
-        limit: 120,
-        standardHeaders: 'draft-8',
-        legacyHeaders: false,
-        message: { error: 'Too many attempts. Try again in a minute.' },
-        ...options,
-        passOnStoreError: false,
-        ...(redis
-          ? {
-              store: new RedisStore({
-                prefix: `${prefix}${scope}:`,
-                sendCommand: async (...args) => {
-                  try {
-                    return await redis.call(...args);
-                  } catch {
-                    throw new RateLimitStorageError('Rate-limit storage unavailable.');
-                  }
-                },
-              }),
-            }
-          : {}),
-      });
-    },
+    options: configuration,
+    middleware: (scope, options) => rateLimit(configuration(scope, options)),
     close: async () => redis?.disconnect(),
   };
 }
@@ -63,4 +65,9 @@ export function createRateLimits({
 export function createRateLimiter(app, scope, options) {
   app.locals.rateLimits ||= createRateLimits();
   return app.locals.rateLimits.middleware(scope, options);
+}
+
+export function createRateLimitOptions(app, scope, options) {
+  app.locals.rateLimits ||= createRateLimits();
+  return app.locals.rateLimits.options(scope, options);
 }

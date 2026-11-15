@@ -9,6 +9,18 @@ test.afterEach(async ({ page }) => {
   expect(page.browserErrors, 'The page must not crash during a normal journey').toEqual([]);
 });
 
+test('self-hosted login and registration retain their required form fields', async ({ page }) => {
+  for (const [path, heading, count] of [
+    ['/login', 'Welcome back.', 2],
+    ['/register', 'Register', 3],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(page.locator('.login-panel form')).toHaveCount(1);
+    await expect(page.locator('.login-panel input[required]')).toHaveCount(count);
+  }
+});
+
 test('self-hosted startup opens Login and a setup-required response opens the database wizard', async ({
   page,
   isMobile,

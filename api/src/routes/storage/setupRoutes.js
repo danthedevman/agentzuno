@@ -1,15 +1,18 @@
-import { createRateLimiter } from '../../middleware/rateLimits.js';
+import { rateLimit } from 'express-rate-limit';
+import { createRateLimitOptions, createRateLimiter } from '../../middleware/rateLimits.js';
 import express from 'express';
 
 import { initializeInstallation } from '../../storage/configuration.js';
 
 import { createSetupController } from '../../controllers/storage/setupController.js';
 export function installDatabaseSetupRoutes(app) {
+  const routeLimit = rateLimit(createRateLimitOptions(app, 'routes:setup', { limit: 3000 }));
   const controller = createSetupController();
   initializeInstallation();
-  app.get('/api/installation/database', controller.getInstallationDatabase);
+  app.get('/api/installation/database', routeLimit, controller.getInstallationDatabase);
   app.post(
     '/api/installation/database',
+    routeLimit,
     createRateLimiter(app, 'setupRoutes', {
       windowMs: 60000,
       limit: 10,

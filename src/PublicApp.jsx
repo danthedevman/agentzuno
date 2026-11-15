@@ -4,6 +4,7 @@ import { PublicSessionProvider } from './context/SessionContext.jsx';
 import PageMetadata from './components/PageMetadata.jsx';
 import HomePage from './pages/public/HomePage.jsx';
 import DocsPage from './pages/public/DocsPage.jsx';
+import PublicNotFoundPage from './pages/public/PublicNotFoundPage.jsx';
 
 export function PublicLayout(props) {
   return (
@@ -22,6 +23,7 @@ export function PublicRoutes() {
       />
       <Route path="/docs" component={DocsPage} />
       <Route path="/docs/:guide" component={DocsPage} />
+      <Route path="*" component={PublicNotFoundPage} />
     </>
   );
 }

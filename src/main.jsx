@@ -1,6 +1,5 @@
 import { render, hydrate } from 'solid-js/web';
 import PublicApp from './PublicApp.jsx';
-import App from './App.jsx';
 import './styles/fonts.css';
 import './styles/public.css';
 import './styles/workspace.css';
@@ -18,6 +17,11 @@ if (isPublic && root.querySelector('[data-hk]')) {
   hydrate(() => <PublicApp />, root);
 } else {
   root.replaceChildren();
-  render(() => <App />, root);
+  if (import.meta.env.VITE_STATIC_SITE === 'true') {
+    render(() => <PublicApp />, root);
+  } else {
+    const { default: App } = await import('./App.jsx');
+    render(() => <App />, root);
+  }
 }
 document.documentElement.classList.add('app-ready');

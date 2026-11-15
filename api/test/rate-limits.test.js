@@ -122,3 +122,39 @@ test('rate-limit error middleware leaves unrelated application errors to the nex
   });
   assert.equal(forwarded, error);
 });
+
+test('standalone report routes share a budget before controller authorization', async () => {
+  const { installReportRoutes } = await import('../src/routes/workspace/reportsRoutes.js');
+  const limits = createRateLimits({ redisUrl: '' });
+  const app = express();
+  app.locals.rateLimits = {
+    options: (scope, options) => limits.options(scope, { ...options, limit: 2 }),
+  };
+  let authorized = 0;
+  app.use((request, response, next) => {
+    request.helpdeskUser = { role: 'agent' };
+    next();
+  });
+  installReportRoutes(app, {});
+  app.use((error, request, response, next) => {
+    authorized++;
+    response.status(error.status || 500).json({ error: 'Denied' });
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    assert.equal((await fetch(`${base}/api/helpdesk/report-chats`)).status, 403);
+    assert.equal(
+      (await fetch(`${base}/api/helpdesk/report-chats/000000000000000000000000`)).status,
+      403,
+    );
+    const blocked = await fetch(`${base}/api/helpdesk/report-chats`);
+    assert.equal(blocked.status, 429);
+    assert.ok(blocked.headers.get('retry-after'));
+    assert.equal(authorized, 2);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await limits.close();
+  }
+});
