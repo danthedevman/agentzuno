@@ -4,12 +4,6 @@ AgentZuno is a free, open source conversational AI help desk. It brings employee
 
 > **Public alpha testing:** Help test AgentZuno in a disposable workspace with fictional data. Some integrations still need live, end-to-end validation. [See what to test and how to share results](CONTRIBUTING.md#help-test).
 
-## Why I built this
-
-Seeing more AI product marketing on LinkedIn from platforms like Salesforce, Jira, ServiceNow, and Serval got me thinking: with the same AI tools available to anyone, what could one engineer build?
-
-I wanted to see how quickly I could build an AI help desk using Codex and what I’ve learned from working with enterprise platforms. I also enjoy building marketing sites and iterating on the right way to communicate and market a product, so this project gave me a chance to do both. I used Codex through my personal subscription, with $100 in extra credits. I’m sharing the code so anyone can try it, judge it, learn from it, and make it their own.
-
 AgentZuno is self-hosted and uses MongoDB or PostgreSQL, plus Redis. AI providers, hosting, and third-party services may incur costs. Integration support varies; see [current capabilities and limits](docs/integrations.md).
 
 ## Preview
