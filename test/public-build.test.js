@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 const isStaticSite = (
   await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
 ).includes('application/ld+json');
+const trackerSelector = 'script[src="https://app.sitekraken.com/tracker.js"]';
 
 test('production public pages contain readable HTML, unique metadata and valid structured data before JavaScript', async () => {
   for (const [path, title, heading] of [
@@ -22,6 +23,13 @@ test('production public pages contain readable HTML, unique metadata and valid s
   ]) {
     const dom = new JSDOM(await readFile(new URL(`../dist/${path}`, import.meta.url), 'utf8'));
     const document = dom.window.document;
+    const trackers = document.querySelectorAll(trackerSelector);
+    assert.equal(trackers.length, isStaticSite ? 1 : 0, path);
+    if (isStaticSite) {
+      assert.ok(document.head.contains(trackers[0]), path);
+      assert.ok(trackers[0].defer, path);
+      assert.equal(trackers[0].dataset.site, '28d4de1d1f6e3cda6005', path);
+    }
     assert.equal(document.title, title);
     assert.equal(document.querySelector('h1')?.textContent.trim(), heading);
     assert.ok(document.querySelector('#root').textContent.length > 1000);
@@ -51,6 +59,7 @@ test('production public pages contain readable HTML, unique metadata and valid s
 test('application shells are empty and noindex; sitemap includes only public routes', async () => {
   for (const path of [...(isStaticSite ? [] : ['index.html']), 'app.html', '404.html']) {
     const dom = new JSDOM(await readFile(new URL(`../dist/${path}`, import.meta.url), 'utf8'));
+    assert.equal(dom.window.document.querySelectorAll(trackerSelector).length, 0, path);
     assert.equal(dom.window.document.querySelector('#root').textContent, '');
     assert.equal(
       dom.window.document.querySelector('meta[name="robots"]').content,

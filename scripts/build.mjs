@@ -9,6 +9,9 @@ import { pathToFileURL } from 'node:url';
 const base = process.env.VITE_BASE_PATH || '/';
 const isStaticSite = process.env.VITE_STATIC_SITE === 'true';
 const publicRoutes = isStaticSite ? routes : routes.filter((route) => route.path);
+const publicTracker = isStaticSite
+  ? '<script defer src="https://app.sitekraken.com/tracker.js" data-site="28d4de1d1f6e3cda6005"></script>\n    '
+  : '';
 const site = new URL(process.env.PUBLIC_SITE_URL || 'https://agentzuno.com/');
 site.protocol = 'https:';
 site.search = site.hash = '';
@@ -21,7 +24,7 @@ const escape = (value) =>
   );
 function metadata(route) {
   const url = new URL(route.path ? `${route.path}/` : '', site).href;
-  return `<title>${escape(route.title)}</title>
+  return `${publicTracker}<title>${escape(route.title)}</title>
     <meta name="agentzuno-site-url" content="${escape(site.href)}" />
     <meta name="description" content="${escape(route.description)}" />
     <meta name="robots" content="index,follow" />
